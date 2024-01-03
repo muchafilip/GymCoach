@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 
 import { Exercise as ExerciseType, ExerciseSet } from '../../types';
-import { fetchData, addData, updateData } from './firebaseService'; // Adjust the import path
+import { fetchData, addData, updateData } from './firebaseService';
 import styles from './ExerciseComponent.module.css';
 
 interface ExerciseProps {
@@ -48,7 +48,6 @@ const ExerciseComponent: React.FC<ExerciseProps> = ({ exercise, workoutPlanId, d
         let updatedValue: any;
 
         if (field === 'repsCompleted') {
-            // Ensure the value is a string before parsing it as a number
             updatedValue = typeof value === 'string' ? parseInt(value, 10) : value;
         } else {
             updatedValue = value;
@@ -76,7 +75,7 @@ const ExerciseComponent: React.FC<ExerciseProps> = ({ exercise, workoutPlanId, d
     }
     const generateWeightOptions = () => {
         const options = [];
-        for (let i = 0; i <= 500; i += 0.5) { // Adjust the upper limit as needed
+        for (let i = 0; i <= 500; i += 0.5) {
             options.push(<option key={i} value={i}>{i}</option>);
         }
         return options;
@@ -92,6 +91,8 @@ const ExerciseComponent: React.FC<ExerciseProps> = ({ exercise, workoutPlanId, d
 
     return (
         <div className={styles.exerciseContainer}>
+            <h3>{exercise.primaryTarget}</h3>
+
             <div className={styles.exerciseHeader}>
                 <h2>{exercise.name}</h2>
                 <input
@@ -100,6 +101,7 @@ const ExerciseComponent: React.FC<ExerciseProps> = ({ exercise, workoutPlanId, d
                     onChange={e => editableSets.forEach((set, index) => handleSetChange(index, 'completed', e.target.checked))}
                 />
             </div>
+
             <table className={styles.exerciseTable}>
                 <thead>
                     <tr>

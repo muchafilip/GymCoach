@@ -20,6 +20,7 @@ export interface Exercise {
     description: string;
     sets: ExerciseSet[];
     isCompleted?: boolean;
+    primaryTarget: string;
 }
 
 export interface WorkoutDay {

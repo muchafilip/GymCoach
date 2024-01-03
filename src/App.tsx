@@ -8,7 +8,7 @@ import HomePage from './components/HomePage';
 import WorkoutPlanGenerator from './components/WorkoutPlanGenerator';
 import CurrentWorkout from './components/V2/CurrentWorkout';
 import MyWorkoutPlansComponent from './components/V2/MyWorkoutPlansComponent';
-import Test from './components/TestComponent';
+import Test from './components/Workout/TestComponent';
 import Navbar from './components/navigation/Navbar';
 import WorkoutPlanDetails from './components/V2/WorkoutPlanDetails';
 import WorkoutDayDetailsComponent from './components/V2/WorkoutDayDetailsComponent';

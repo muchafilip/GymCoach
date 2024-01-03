@@ -77,11 +77,13 @@ nav {
   }
 
 .mobile-nav-btn{
+    display: none;
 	color: #fff;
 	background: transparent;
 	outline: none;
 	border: none;
 	margin: 0 10px;
+
 }
 .bottom-links {
     margin-top: auto; /* Pushes the logout link to the bottom */

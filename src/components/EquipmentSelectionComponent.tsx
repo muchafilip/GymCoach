@@ -7,15 +7,16 @@ type EquipmentSelectionProps = {
 const EquipmentSelectionComponent: React.FC<EquipmentSelectionProps> = ({ onGeneratePlan }) => {
     const [selectedEquipment, setSelectedEquipment] = useState<string[]>([]);
 
-    const equipmentOptions = ['barbell', 'dumbbells', 'pull-up bar', 'gymnastic rings', 'kettlebell']; // Add more equipment types as needed
+    const equipmentOptions = ['barbell', 'dumbbell', 'pull-up bar', 'gymnastic rings', 'kettlebell'];
 
     const handleCheckboxChange = (equipment: string) => {
         setSelectedEquipment(prev => {
-            if (prev.includes(equipment)) {
-                return prev.filter(item => item !== equipment);
-            } else {
-                return [...prev, equipment];
-            }
+            const updatedEquipment = prev.includes(equipment) ?
+                prev.filter(item => item !== equipment) :
+                [...prev, equipment];
+
+            onGeneratePlan(updatedEquipment); // Notify the parent component
+            return updatedEquipment;
         });
     };
 
