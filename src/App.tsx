@@ -13,6 +13,9 @@ import Navbar from './components/navigation/Navbar';
 import WorkoutPlanDetails from './components/V2/WorkoutPlanDetails';
 import WorkoutDayDetailsComponent from './components/V2/WorkoutDayDetailsComponent';
 import './App.css';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { MuiBottomNav } from './components/navigation/MuiBottomNav';
 
 
 const App = () => {
@@ -28,21 +31,24 @@ const App = () => {
   }, []);
 
   return (
-    <BrowserRouter>
-      <div className="main-content">
-        {currentUser && <Navbar visible={navVisible} show={setNavVisible} />}
-        <Routes>
-          <Route path="/" element={currentUser ? <HomePage currentUser={currentUser} /> : <Login />} />
-          <Route path="/login" element={!currentUser ? <Login /> : <Navigate to="/" />} />
-          <Route path="/register" element={!currentUser ? <Register /> : <Navigate to="/" />} />
-          <Route path="/generate-workout-plan" element={<WorkoutPlanGenerator currentUser={currentUser} />} />
-          <Route path="/current-workout-day" element={<CurrentWorkout currentUser={currentUser} />} />
-          <Route path="/my-workout-plans" element={currentUser ? <MyWorkoutPlansComponent currentUser={currentUser} /> : <Login />} />
-          <Route path="/test" element={<Test currentUser={currentUser} />} />
-          <Route path="/workout-plans/:planId" element={<WorkoutPlanDetails />} />
-          <Route path="/workout-plans/:planId/days/:dayId" element={<WorkoutDayDetailsComponent />} />
 
-        </Routes>
+    <BrowserRouter>
+      <div className={`app-container ${currentUser ? 'with-sidebar' : ''}`}>
+        {currentUser && <Navbar visible={navVisible} show={setNavVisible} />}
+        <div className="main-content">
+          <Routes>
+            <Route path="/" element={currentUser ? <HomePage currentUser={currentUser} /> : <Login />} />
+            <Route path="/login" element={!currentUser ? <Login /> : <Navigate to="/" />} />
+            <Route path="/register" element={!currentUser ? <Register /> : <Navigate to="/" />} />
+            <Route path="/generate-workout-plan" element={<WorkoutPlanGenerator currentUser={currentUser} />} />
+            <Route path="/current-workout-day" element={<CurrentWorkout currentUser={currentUser} />} />
+            <Route path="/my-workout-plans" element={currentUser ? <MyWorkoutPlansComponent currentUser={currentUser} /> : <Login />} />
+            <Route path="/test" element={<Test currentUser={currentUser} />} />
+            <Route path="/workout-plans/:planId" element={<WorkoutPlanDetails />} />
+            <Route path="/workout-plans/:planId/days/:dayId" element={<WorkoutDayDetailsComponent />} />
+          </Routes>
+          <ToastContainer />
+        </div>
       </div>
     </BrowserRouter>
   );

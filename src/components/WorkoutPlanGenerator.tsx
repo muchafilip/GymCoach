@@ -1,8 +1,7 @@
-//WorkoutPlanGenerator.tsx
 import React, { useState } from 'react';
-import { getExerciseSuggestionsFromAI } from '../utils/openAiUtils'; // Update the path accordingly
-import plan from '../utils/planTemplate'; // Update the path accordingly
-import { firestore } from '../firebase/config'; // Update with the correct path
+import { getExerciseSuggestionsFromAI } from '../utils/openAiUtils';
+import plan from '../utils/planTemplate';
+import { firestore } from '../firebase/config';
 import { collection, addDoc, writeBatch, doc } from 'firebase/firestore';
 import { User } from 'firebase/auth';
 interface GeneratorProps {
@@ -23,10 +22,8 @@ const WorkoutPlanGenerator: React.FC<GeneratorProps> = ({ currentUser }) => {
 
         try {
             const batch = writeBatch(firestore);
-
-            // Create a reference for a new workout plan document with userId
             const workoutPlanDocRef = doc(collection(firestore, 'workoutPlans'));
-            const daysPerWeek = openAIResponse.days.length; // Number of days per week
+            const daysPerWeek = openAIResponse.days.length;
 
             batch.set(workoutPlanDocRef, {
                 title: openAIResponse.name,

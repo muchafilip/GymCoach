@@ -93,9 +93,7 @@ const CurrentWorkoutDay: React.FC<CurrentWorkoutDayProps> = ({ currentUser }) =>
     return (
         <div>
             <h2>Current Workout Day: {currentDay?.name}</h2>
-            <button onClick={handleDayCompletion} disabled={!currentDay}>
-                Mark as Completed
-            </button>
+
             {exercises.map((exercise, index) => (
                 <ExerciseComponent
                     key={index}
@@ -104,6 +102,9 @@ const CurrentWorkoutDay: React.FC<CurrentWorkoutDayProps> = ({ currentUser }) =>
                     dayId={currentDay?.id || ''}
                 />
             ))}
+            <button onClick={handleDayCompletion} disabled={!currentDay}>
+                Complete Workout Day
+            </button>
         </div>
     );
 };

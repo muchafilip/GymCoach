@@ -4,6 +4,10 @@ import { writeBatch, doc, collection, query, getDocs } from 'firebase/firestore'
 import { firestore } from '../../firebase/config';
 import { templates } from '../templates';
 import EquipmentSelectionComponent from '../EquipmentSelectionComponent';
+import { FormControl, InputLabel, Select, MenuItem, Typography, Button, Tooltip } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+
 
 type Exercise = {
   name: string;
@@ -49,6 +53,8 @@ const Test: React.FC<MyProps> = ({ currentUser }) => {
   const [workoutPlan, setWorkoutPlan] = useState<WorkoutPlan | null>(null);
   const [selectedTemplateId, setSelectedTemplateId] = useState(templates[0].name);
   const [selectedEquipment, setSelectedEquipment] = useState<string[]>([]);
+  const [totalWeeks, setTotalWeeks] = useState(4);
+  const navigate = useNavigate();
 
 
   async function fetchExercisesForEquipment(equipmentList: string[]): Promise<Exercise[]> {
@@ -73,7 +79,7 @@ const Test: React.FC<MyProps> = ({ currentUser }) => {
     return availableExercises;
   }
 
-  function createSetsForExercise(defaultSets: any, defaultReps: any) {
+  function createSetsForExercise(defaultSets: number, defaultReps: number) {
     return Array.from({ length: defaultSets }, (_, index) => ({
       setNumber: index + 1,
       weight: '',
@@ -83,17 +89,19 @@ const Test: React.FC<MyProps> = ({ currentUser }) => {
 
     }));
   }
-  async function saveWorkoutPlanToFirestore(plan: WorkoutPlan, currentDate: Date) {
+  async function saveWorkoutPlanToFirestore(plan: WorkoutPlan) {
     try {
       const batch = writeBatch(firestore);
       const uid = currentUser?.uid;
       const workoutPlanDocRef = doc(collection(firestore, 'workoutPlans'));
-
+      const workoutDaysCount = totalWeeks * plan.daysPerWeek;
+      const currentDate = new Date();
       batch.set(workoutPlanDocRef, {
         title: plan.name,
         userId: uid,
         dateCreated: currentDate.toISOString(),
-        daysPerWeek: plan.daysPerWeek
+        daysPerWeek: plan.daysPerWeek,
+        workoutDaysCount: workoutDaysCount
       });
 
       plan.days.forEach((day, dayIndex) => {
@@ -129,13 +137,12 @@ const Test: React.FC<MyProps> = ({ currentUser }) => {
 
       await batch.commit();
       console.log('Workout plan saved successfully.');
+      return workoutPlanDocRef.id;
     } catch (error) {
       console.error('Error saving workout plan:', error);
     }
   }
 
-  // Adapter function to convert templates to the new format
-  // Assuming fetchExercisesForEquipment is already an async function that returns a Promise<Exercise[]>
 
   const adaptTemplate = async (template: any, exercises: Exercise[]): Promise<WorkoutPlan> => {
     const adaptedDays = template.days.map((day: any) => ({
@@ -169,7 +176,12 @@ const Test: React.FC<MyProps> = ({ currentUser }) => {
 
   const handleGeneratePlan = async () => {
     if (!currentUser) {
-      console.error('No user data available');
+      toast.error('No user data available');
+      return;
+    }
+
+    if (selectedEquipment.length === 0) {
+      toast.error("Please select at least one equipment option");
       return;
     }
 
@@ -184,7 +196,6 @@ const Test: React.FC<MyProps> = ({ currentUser }) => {
       return;
     }
 
-    // Adapt the template with the exercises and log the adapted template
     const adaptedTemplate = await adaptTemplate(template, exercises);
     console.log("Adapted Template:", adaptedTemplate);
     setWorkoutPlan(adaptedTemplate);
@@ -197,10 +208,12 @@ const Test: React.FC<MyProps> = ({ currentUser }) => {
     }
 
     try {
-      const date = new Date();
-      await saveWorkoutPlanToFirestore(workoutPlan, date);
+      const workoutPlanId = await saveWorkoutPlanToFirestore(workoutPlan);
+      toast("Workout plan saved");
+      navigate(`/workout-plans/${workoutPlanId}`);
     } catch (error) {
       console.error('Error saving workout plan:', error);
+      toast.error("Error saving workout plan");
     }
   };
 
@@ -236,21 +249,22 @@ const Test: React.FC<MyProps> = ({ currentUser }) => {
       <div>
         {workoutPlan.days.map((day, dayIndex) => (
           <div key={day.name}>
-            <h3>{day.name}</h3>
+            <Typography variant="h6">{day.name}</Typography>
             {day.bodyparts.map((bodypart, bodyPartIndex) => (
-              <div key={`${day.name}-${bodypart.name}`}>
-                <label>{bodypart.name}: </label>
-                <select
+              <FormControl fullWidth key={`${day.name}-${bodypart.name}`} margin="normal">
+                <InputLabel>{bodypart.name}</InputLabel>
+                <Select
+                  label={bodypart.name}
                   value={bodypart.selectedExercise.name}
                   onChange={(e) => handleExerciseChange(dayIndex, bodyPartIndex, e.target.value)}
                 >
                   {bodypart.exercises.map((exercise) => (
-                    <option key={exercise.name} value={exercise.name}>
+                    <MenuItem key={exercise.name} value={exercise.name}>
                       {exercise.name}
-                    </option>
+                    </MenuItem>
                   ))}
-                </select>
-              </div>
+                </Select>
+              </FormControl>
             ))}
           </div>
         ))}
@@ -261,20 +275,58 @@ const Test: React.FC<MyProps> = ({ currentUser }) => {
   return (
     <div>
       <EquipmentSelectionComponent onGeneratePlan={setSelectedEquipment} />
-      <label>Select a Workout Plan Template: </label>
-      <select value={selectedTemplateId} onChange={e => setSelectedTemplateId(e.target.value)}>
-        {templates.map(template => (
-          <option key={template.name} value={template.name}>{template.name}</option>
-        ))}
-      </select>
-      <button onClick={handleGeneratePlan}>Generate Workout Plan</button>
+
+      <FormControl fullWidth margin="normal">
+        <InputLabel id="template-label">Select a Workout Plan Template</InputLabel>
+        <Select
+          labelId="template-label"
+          label="Select a Workout Plan Template"
+          value={selectedTemplateId}
+          onChange={e => setSelectedTemplateId(e.target.value)}
+        >
+          {templates.map(template => (
+            <MenuItem key={template.name} value={template.name}>{template.name}</MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+
+      <FormControl fullWidth margin="normal">
+        <InputLabel id="duration-label">Duration (Weeks)</InputLabel>
+        <Select
+          labelId="duration-label"
+          label="Duration (Weeks)"
+          value={totalWeeks}
+          onChange={(e) => setTotalWeeks(Number(e.target.value))}
+        >
+          <MenuItem value={4}>4</MenuItem>
+          <MenuItem value={8}>8</MenuItem>
+          <MenuItem value={12}>12</MenuItem>
+        </Select>
+      </FormControl>
+      <Tooltip title={selectedEquipment.length === 0 ? "Please select at least one equipment" : ""}>
+        <span> {/* Tooltip does not work directly with disabled buttons, hence the span */}
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={handleGeneratePlan}
+            disabled={selectedEquipment.length === 0}
+          >
+            Generate Workout Plan
+          </Button>
+        </span>
+      </Tooltip>
+
+
+
       {workoutPlan && (
         <>
-          <div>
-            <h3>Workout Plan: {workoutPlan.name}</h3>
-            {renderTable()}
-          </div>
-          <button onClick={handleSavePlan}>Save Workout Plan to Firestore</button>
+          <Typography variant="h5" gutterBottom>
+            Workout Plan: {workoutPlan.name}
+          </Typography>
+          {renderTable()}
+          <Button variant="contained" color="secondary" onClick={handleSavePlan}>
+            Save Workout Plan to Firestore
+          </Button>
         </>
       )}
     </div>

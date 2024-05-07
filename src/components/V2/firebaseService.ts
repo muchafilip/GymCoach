@@ -1,6 +1,6 @@
-import { firestore } from '../../firebase/config'; // Adjust import path as necessary
+import { firestore } from '../../firebase/config';
 import { collection, getDocs, addDoc, doc, updateDoc, query, where, QueryConstraint, getDoc } from 'firebase/firestore';
-import { UserType, ExerciseSet, Exercise, WorkoutDay, WorkoutPlan } from '../../types'; // Adjust import path as necessary
+import { UserType, ExerciseSet, Exercise, WorkoutDay, WorkoutPlan } from '../../types';
 
 type FirestoreData = UserType | ExerciseSet | Exercise | WorkoutDay | WorkoutPlan;
 

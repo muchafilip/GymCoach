@@ -1,7 +1,7 @@
 import React from 'react';
 import { signOut } from 'firebase/auth';
 import { auth } from '../../firebase/config'; // Update the path to your firebase config
-
+import { Typography } from '@mui/material';
 import { FaAngleRight, FaAngleLeft, FaThLarge, FaCalendarAlt, FaList, FaVial, FaBars, FaSignOutAlt } from 'react-icons/fa';
 import { NavLink, useNavigate } from "react-router-dom";
 import "../../style/navbar.css";
@@ -32,40 +32,59 @@ function Navbar({ visible, show }) {
                     className="mobile-nav-btn"
                     onClick={() => show(!visible)}
                 >
-                    <FaBars size={24} />
+                    <FaBars size={20} />
                 </button>
+                <Typography
+                    variant="h5" // Adjust the variant as needed
+                    style={{
+                        position: 'fixed',
+                        top: '0',
+                        left: '0',
+                        right: '0',
+                        bottom: '0',
+                        margin: 'auto',
+                        textAlign: 'center',
+                        pointerEvents: 'none',
+                        color: 'white', // Set the text color to white
+                    }}
+                >
+                    Workout Planner
+                </Typography>
+
             </div>
+
             <nav className={!visible ? 'navbar' : ''}>
 
-                <div className="links">
+                <div className="nav-links" style={{ marginTop: '20px' }}>
                     <NavLink to="/" className="nav-link" onClick={hideNavbar}>
-                        <FaThLarge size={ICON_SIZE} />
-                        <span>Home</span>
+                        {/* <FaThLarge size={ICON_SIZE} /> */}
+                        <Typography variant="body2">Home</Typography>
                     </NavLink>
-                    <NavLink to="/generate-workout-plan" className="nav-link" onClick={hideNavbar}>
+                    {/* <NavLink to="/generate-workout-plan" className="nav-link" onClick={hideNavbar}>
                         <FaCalendarAlt size={ICON_SIZE} />
                         <span>Generate Workout Plan</span>
-                    </NavLink>
+                    </NavLink> */}
                     <NavLink to="/current-workout-day" className="nav-link" onClick={hideNavbar}>
-                        <FaList size={ICON_SIZE} />
-                        <span>Current Workout</span>
+                        {/* <FaList size={ICON_SIZE} /> */}
+                        <Typography variant="body2">Current Workout</Typography>
                     </NavLink>
                     <NavLink to="/my-workout-plans" className="nav-link" onClick={hideNavbar}>
-                        <FaVial size={ICON_SIZE} />
-                        <span>My Workout Plans</span>
+                        {/* <FaVial size={ICON_SIZE} /> */}
+                        <Typography variant="body2">My Workout Plans</Typography>
                     </NavLink>
                     <NavLink to="/test" className="nav-link" onClick={hideNavbar}>
-                        <FaVial size={ICON_SIZE} />
-                        <span>Test</span>
+                        {/* <FaVial size={ICON_SIZE} /> */}
+                        <Typography variant="body2">Create Workout Plan</Typography>
                     </NavLink>
+                    <div className="links bottom-links">
+                        <NavLink to="/login" className="nav-link" onClick={handleLogout}>
+                            {/* <FaSignOutAlt size={ICON_SIZE} /> */}
+                            <Typography variant="body2">Sign Out</Typography>
+                        </NavLink>
+                    </div>
                 </div>
 
-                <div className="links bottom-links">
-                    <NavLink to="/login" className="nav-link" onClick={handleLogout}>
-                        <FaSignOutAlt size={ICON_SIZE} />
-                        <span>Sign Out</span>
-                    </NavLink>
-                </div>
+
             </nav>
         </>
     );

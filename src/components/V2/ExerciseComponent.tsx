@@ -3,6 +3,18 @@ import React, { useState, useEffect } from 'react';
 import { Exercise as ExerciseType, ExerciseSet } from '../../types';
 import { fetchData, addData, updateData } from './firebaseService';
 import styles from './ExerciseComponent.module.css';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell, { tableCellClasses } from '@mui/material/TableCell';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import Checkbox from '@mui/material/Checkbox';
+import Button from '@mui/material/Button';
+import Select from '@mui/material/Select';
+import MenuItem from '@mui/material/MenuItem';
+import { styled } from '@mui/material/styles';
+import { Box, Paper, Typography } from '@mui/material';
+
 
 interface ExerciseProps {
     exercise: ExerciseType;
@@ -61,7 +73,6 @@ const ExerciseComponent: React.FC<ExerciseProps> = ({ exercise, workoutPlanId, d
     };
 
 
-
     const handleSetUpdate = async (setIndex: number) => {
         const setToUpdate = editableSets[setIndex];
         if (setToUpdate) {
@@ -74,84 +85,115 @@ const ExerciseComponent: React.FC<ExerciseProps> = ({ exercise, workoutPlanId, d
         return <div>.</div>;
     }
     const generateWeightOptions = () => {
-        const options = [];
-        for (let i = 0; i <= 500; i += 0.5) {
-            options.push(<option key={i} value={i}>{i}</option>);
-        }
-        return options;
+        return Array.from({ length: 1001 }, (_, i) => (
+            <MenuItem key={i} value={i * 0.5}>{i * 0.5}</MenuItem>
+        ));
     };
 
     const generateRepsOptions = () => {
-        const options = [];
-        for (let i = 0; i <= 100; i++) {
-            options.push(<option key={i} value={i}>{i}</option>);
-        }
-        return options;
+        return Array.from({ length: 101 }, (_, i) => (
+            <MenuItem key={i} value={i}>{i}</MenuItem>
+        ));
     };
 
-    return (
-        <div className={styles.exerciseContainer}>
-            <h3>{exercise.primaryTarget}</h3>
 
-            <div className={styles.exerciseHeader}>
-                <h2>{exercise.name}</h2>
-                <input
-                    type="checkbox"
+    const StyledTableCell = styled(TableCell)({
+        // Adjust the TableCell width and padding as needed
+        padding: '8px',
+        width: '1%', // This ensures the cell takes only as much space as needed
+        '&:last-child': {
+            paddingRight: '8px',
+        },
+    });
+
+
+    const StyledTableRow = styled(TableRow)(({ theme }) => ({
+        '&:nth-of-type(odd)': {
+            backgroundColor: theme.palette.action.hover,
+        },
+        // remove the height if you want the row height to be auto
+        height: 10,
+    }));
+    const StyledSelect = styled(Select)({
+        minWidth: '60px', // Adjust based on your content
+        maxHeight: '30px'
+    });
+
+
+    return (
+        <Paper elevation={2}>
+            <Box display="flex" justifyContent="space-between" alignItems="center" p={2}>
+                <Typography
+                    variant="subtitle2"
+                    sx={{
+                        textTransform: 'uppercase',
+                        p: 0.5,
+                        backgroundColor: 'grey', // Use theme's primary color
+                        color: 'primary.contrastText', // Text color for contrast
+                        fontSize: '0.75rem',
+                        fontWeight: 'bold',
+                        borderRadius: 1
+
+                    }}
+                >
+                    {exercise.primaryTarget}
+                </Typography>
+                <Typography variant="h6">{exercise.name}</Typography>
+                <Checkbox
                     checked={editableSets.every(set => set.completed)}
                     onChange={e => editableSets.forEach((set, index) => handleSetChange(index, 'completed', e.target.checked))}
                 />
-            </div>
+            </Box>
 
-            <table className={styles.exerciseTable}>
-                <thead>
-                    <tr>
-                        <th>Set</th>
-                        <th>Weight</th>
-                        <th>Target Reps</th>
-                        <th>Reps Completed</th>
-                        <th>Completed</th>
-                    </tr>
-                </thead>
-                <tbody>
+            <Table size="small">
+                <TableHead>
+                    <StyledTableRow>
+                        <StyledTableCell>Set</StyledTableCell>
+                        <StyledTableCell>Weight</StyledTableCell>
+                        <StyledTableCell>Target Reps</StyledTableCell>
+                        <StyledTableCell>Reps Completed</StyledTableCell>
+                        <StyledTableCell>Completed</StyledTableCell>
+                    </StyledTableRow>
+                </TableHead>
+                <TableBody>
                     {editableSets.map((set, index) => (
-                        <tr key={index}>
-                            <td>{set.setNumber}</td>
-                            <td>
-                                <select
-                                    className={styles.weightInputField}
+                        <TableRow key={index}>
+                            <StyledTableCell>{set.setNumber}</StyledTableCell>
+                            <StyledTableCell>
+                                <StyledSelect
                                     value={set.weight}
-                                    onChange={(e) => handleSetChange(index, 'weight', e.target.value)}
+                                    onChange={(e) => handleSetChange(index, 'weight', e.target.value as string)}
                                     onBlur={() => handleSetUpdate(index)}
                                 >
                                     {generateWeightOptions()}
-                                </select>
-                            </td>
-                            <td>{set.targetReps}</td>
-                            <td>
-                                <select
-                                    className={styles.weightInputField}
+                                </StyledSelect>
+
+                            </StyledTableCell>
+                            <StyledTableCell>{set.targetReps}</StyledTableCell>
+                            <StyledTableCell>
+                                <StyledSelect
                                     value={set.repsCompleted || ''}
-                                    onChange={(e) => handleSetChange(index, 'repsCompleted', e.target.value)}
+                                    onChange={(e) => handleSetChange(index, 'repsCompleted', e.target.value as number)}
                                     onBlur={() => handleSetUpdate(index)}
                                 >
                                     {generateRepsOptions()}
-                                </select>
-                            </td>
-                            <td>
-                                <input
-                                    type="checkbox"
+                                </StyledSelect>
+                            </StyledTableCell>
+                            <StyledTableCell>
+                                <Checkbox
                                     checked={set.completed}
                                     onChange={(e) => handleSetChange(index, 'completed', e.target.checked)}
                                     onBlur={() => handleSetUpdate(index)}
                                 />
-                            </td>
-                        </tr>
+                            </StyledTableCell>
+                        </TableRow>
                     ))}
-                </tbody>
-            </table>
-            <button className={styles.addButton} onClick={handleAddSet}>+ Add Set</button>
-
-        </div>
+                </TableBody>
+            </Table>
+            <Button variant="contained" onClick={handleAddSet}>
+                Add
+            </Button>
+        </Paper>
     );
 };
 

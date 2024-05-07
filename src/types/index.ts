@@ -37,6 +37,7 @@ export interface WorkoutPlan {
     userId?: string;
     dateCreated: Date;
     daysPerWeek: number;
+    workoutDaysCount: number;
 }
 
 

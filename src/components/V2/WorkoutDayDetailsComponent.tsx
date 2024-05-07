@@ -3,7 +3,9 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { fetchData, fetchDocument } from './firebaseService';
 import ExerciseComponent from './ExerciseComponent';
 import { Exercise, WorkoutDay } from '../../types';
-
+import Button from '@mui/material/Button';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { IconButton } from '@mui/material';
 const WorkoutDayDetailsComponent = () => {
     const { planId, dayId } = useParams();
     const navigate = useNavigate();
@@ -11,7 +13,7 @@ const WorkoutDayDetailsComponent = () => {
     const [workoutDay, setWorkoutDay] = useState<WorkoutDay | null>(null);
     const [prevDayId, setPrevDayId] = useState<string | null>(null);
     const [nextDayId, setNextDayId] = useState<string | null>(null);
-    const [loading, setLoading] = useState(true); // Added loading state
+    const [loading, setLoading] = useState(true);
 
 
     useEffect(() => {
@@ -50,7 +52,7 @@ const WorkoutDayDetailsComponent = () => {
                     setExercises(fetchedExercises);
                 }
             }
-            setLoading(false); // Data has been fetched, stop loading
+            setLoading(false);
 
         };
 
@@ -76,9 +78,23 @@ const WorkoutDayDetailsComponent = () => {
 
     return (
         <div>
-            <button onClick={handlePrevDay} disabled={!prevDayId}>← Previous Day</button>
-            <button onClick={handleNextDay} disabled={!nextDayId}>Next Day →</button>
-
+            <div></div>
+            <Button
+                variant="contained"
+                color="primary"
+                onClick={handlePrevDay}
+                style={{ marginTop: '30px', marginRight: '10px' }}
+            >
+                Previous Day
+            </Button>
+            <Button
+                variant="contained"
+                color="primary"
+                onClick={handleNextDay}
+                style={{ marginTop: '30px' }}
+            >
+                Next Day
+            </Button>
             <h1>{workoutDay?.name}</h1>
             {workoutDay?.isCompleted ? 'Completed' : 'Not Completed'}
             {exercises.map((exercise, index) => (
